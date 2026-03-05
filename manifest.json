@@ -1,0 +1,27 @@
+{
+  "name": "رواق - لعبة الأسئلة",
+  "short_name": "رواق",
+  "description": "لعبة أسئلة تنافسية باللغة العربية",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#060518",
+  "theme_color": "#f7c948",
+  "orientation": "portrait-primary",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='80' fill='%23060518'/%3E%3Ctext x='256' y='360' font-size='280' text-anchor='middle' font-family='serif' fill='%23f7c948'%3E%D8%B1%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ],
+  "categories": ["games", "education"],
+  "shortcuts": [
+    {
+      "name": "لعب فردي",
+      "url": "./index.html#solo",
+      "description": "ابدأ لعبة فردية مباشرة"
+    }
+  ]
+}

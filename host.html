@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رواق — شاشة المضيف</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body { background: var(--bg0); }
+.h-root { min-height: 100vh; display: flex; flex-direction: column; position: relative; z-index: 1; }
+
+/* Waiting */
+#sWait { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 40px 20px; text-align: center; }
+.big-pin { font-size: clamp(5rem, 18vw, 10rem); font-weight: 900; color: var(--gold); letter-spacing: 20px; font-family: 'Space Grotesk', sans-serif; text-shadow: 0 0 80px rgba(247,201,72,.5), 0 0 160px rgba(247,201,72,.25); animation: pinPulse 2.5s ease-in-out infinite; }
+@keyframes pinPulse { 0%,100%{ filter:drop-shadow(0 0 30px rgba(247,201,72,.35)); } 50%{ filter:drop-shadow(0 0 70px rgba(247,201,72,.8)); } }
+.players-grid { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; max-width: 800px; }
+.player-chip { display: flex; align-items: center; gap: 9px; background: rgba(255,255,255,.07); border: 1.5px solid rgba(255,255,255,.1); border-radius: 14px; padding: 9px 16px; animation: slideIn .35s cubic-bezier(.34,1.56,.64,1); font-size: .95rem; font-weight: 700; }
+@keyframes slideIn { from { transform: scale(.7) translateY(10px); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* Question */
+#sQuestion { flex: 1; display: none; flex-direction: column; }
+.h-timer-outer { width: 100%; background: linear-gradient(90deg, var(--gold), var(--gold2)); height: 8px; transition: width 1s linear; }
+.h-cat-row { padding: 10px 24px; display: flex; align-items: center; gap: 12px; }
+.h-qnum { font-size: 2.5rem; font-weight: 900; color: var(--gold); font-family: 'Space Grotesk', sans-serif; }
+.h-question { flex: 1; display: flex; align-items: center; justify-content: center; padding: 0 30px; }
+.h-question-text { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 700; text-align: center; max-width: 1000px; line-height: 1.45; }
+.h-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 16px 28px 24px; }
+.h-ans-card { display: flex; align-items: center; gap: 14px; border-radius: 16px; padding: 18px 22px; font-size: clamp(1.2rem, 2.5vw, 2rem); font-weight: 700; color: #fff; min-height: 80px; transition: transform .3s; position: relative; overflow: hidden; }
+.h-ans-card .h-bar { position: absolute; bottom: 0; left: 0; height: 6px; background: rgba(255,255,255,.5); transition: width .5s ease; border-radius: 0 3px 3px 0; }
+.h-ans-card .h-cnt { position: absolute; top: 8px; left: 12px; font-size: 1.4rem; font-weight: 900; opacity: .8; font-family: 'Space Grotesk', sans-serif; }
+.h-ans-red   { background: linear-gradient(135deg, #ff4d6d, #c1253e); }
+.h-ans-blue  { background: linear-gradient(135deg, #3d8ef8, #1a5cbf); }
+.h-ans-gold  { background: linear-gradient(135deg, #f7c948, #d4940e); color: #1a0e00; }
+.h-ans-green { background: linear-gradient(135deg, #2dd4a4, #1a8f70); }
+.h-ans-card.revealed { animation: revAns .6s ease forwards; }
+@keyframes revAns { 0%,100%{} 45%{ box-shadow:0 0 60px rgba(255,255,255,.7); transform:scale(1.03); } }
+
+/* Score reveal */
+#sReveal { flex: 1; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 30px; }
+.reveal-title { font-size: clamp(2rem, 6vw, 4rem); font-weight: 900; color: var(--gold); text-align: center; }
+
+/* Final */
+#sFinal { flex: 1; display: none; flex-direction: column; align-items: center; gap: 20px; padding: 40px 24px; }
+.final-podium { display: flex; align-items: flex-end; gap: 16px; }
+.f-pod-item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.f-pod-av { border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 2rem; }
+.f-pod-block { border-radius: 12px 12px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 10px; gap: 4px; }
+.f-pod-2 .f-pod-block { background: linear-gradient(135deg,#9ca3af,#6b7280); height:120px; width:130px; }
+.f-pod-1 .f-pod-block { background: linear-gradient(135deg,#f7c948,#d4940e); height:180px; width:160px; }
+.f-pod-3 .f-pod-block { background: linear-gradient(135deg,#cd7f32,#8b4513); height:90px; width:120px; }
+.f-pod-2 .f-pod-av { width:70px;height:70px; background:linear-gradient(135deg,#9ca3af,#6b7280); }
+.f-pod-1 .f-pod-av { width:90px;height:90px; background:linear-gradient(135deg,#f7c948,#d4940e); color:#1a0e00; font-size:2.5rem; }
+.f-pod-3 .f-pod-av { width:60px;height:60px; background:linear-gradient(135deg,#cd7f32,#8b4513); }
+.f-pod-name { font-size:1rem; color:var(--text2); max-width:120px; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+@media(max-width:700px){
+  .h-answers{grid-template-columns:1fr;gap:10px;padding:12px 16px}
+  .h-ans-card{font-size:1.1rem;min-height:60px}
+  .big-pin{font-size:clamp(3.5rem,14vw,7rem);letter-spacing:12px}
+}
+</style>
+</head>
+<body>
+<div class="cosmic-bg"></div>
+<div class="stars"></div>
+<div class="confetti-box" id="confettiBox"></div>
+<div class="toast" id="toast"></div>
+
+<!-- ROOT -->
+<div class="h-root" id="hRoot">
+
+<!-- SETUP -->
+<div id="sSetup" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:40px 20px;text-align:center">
+  <div class="logo" style="font-size:clamp(3rem,10vw,6rem)">رواق</div>
+  <div style="font-size:1rem;color:var(--text2)">شاشة المضيف</div>
+  <div class="card" style="max-width:460px;display:flex;flex-direction:column;gap:13px">
+    <div class="label">👤 اسمك (المضيف)</div>
+    <input class="inp" id="setupName" placeholder="أدخل اسمك...">
+    <div class="dv"></div>
+    <div class="label">🎚️ مستوى الصعوبة</div>
+    <div class="toggle-row" id="setupDiff">
+      <button class="toggle-btn" data-d="easy">سهل 🟢</button>
+      <button class="toggle-btn active" data-d="medium">متوسط 🟡</button>
+      <button class="toggle-btn" data-d="hard">صعب 🔴</button>
+      <button class="toggle-btn" data-d="all">مختلط 🎲</button>
+    </div>
+    <div class="dv"></div>
+    <div class="label">🎯 الفئة</div>
+    <div class="cat-grid" id="setupCats"></div>
+    <div class="dv"></div>
+    <div class="label">📋 عدد الأسئلة</div>
+    <div class="toggle-row" id="setupCnt">
+      <button class="toggle-btn" data-n="5">5</button>
+      <button class="toggle-btn active" data-n="10">10</button>
+      <button class="toggle-btn" data-n="15">15</button>
+    </div>
+    <button class="btn btn-gold" onclick="startHost()">✨ إنشاء الغرفة وانتظار اللاعبين</button>
+    <div id="setupErr"></div>
+  </div>
+</div>
+
+<!-- WAITING FOR PLAYERS -->
+<div id="sWait" style="display:none">
+  <div style="font-size:1rem;color:var(--text2);letter-spacing:3px">PIN الغرفة</div>
+  <div class="big-pin" id="hPin">----</div>
+  <div id="hShareUrl" style="font-size:.8rem;color:var(--text2);cursor:pointer;padding:6px 14px;background:rgba(255,255,255,.06);border-radius:10px;border:1px solid rgba(255,255,255,.1)" onclick="copyHostLink()">🔗 انسخ رابط الانضمام</div>
+  <div id="hStatus" class="pill pill-gold">⏳ في انتظار اللاعبين...</div>
+  <div class="players-grid" id="hPlayers"></div>
+  <button class="btn btn-green" id="btnHostStart" style="display:none;margin-top:8px;width:240px" onclick="hostBegin()">🚀 ابدأ اللعبة الآن</button>
+</div>
+
+<!-- QUESTION -->
+<div id="sQuestion">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 24px;background:rgba(0,0,0,.4);border-bottom:1px solid rgba(255,255,255,.05)">
+    <div class="pill pill-purple" id="hCatPill" style="font-size:.85rem"></div>
+    <div id="hTimerDisplay" style="font-size:2rem;font-weight:900;color:var(--gold);font-family:'Space Grotesk',sans-serif">20</div>
+    <div style="font-size:1rem;font-weight:700;color:var(--text2)" id="hQBadge">السؤال 1/10</div>
+  </div>
+  <div class="h-timer-outer" id="hTimerBar" style="width:100%"></div>
+  <div class="h-cat-row">
+    <div class="h-qnum" id="hQNum">01</div>
+    <div id="hDiffBadge" class="pill pill-gold" style="font-size:.8rem"></div>
+  </div>
+  <div class="h-question"><div class="h-question-text" id="hQText"></div></div>
+  <div class="h-answers" id="hAnswers"></div>
+
+  <!-- Live players -->
+  <div style="padding:10px 24px;border-top:1px solid rgba(255,255,255,.05);display:flex;gap:10px;flex-wrap:wrap;justify-content:center" id="hLivePanel"></div>
+</div>
+
+<!-- REVEAL / INTER-ROUND LEADERBOARD -->
+<div id="sReveal">
+  <div class="reveal-title">📊 الترتيب بعد السؤال <span id="rvQNum">1</span></div>
+  <div id="rvLb" style="width:min(500px,90vw);display:flex;flex-direction:column;gap:7px"></div>
+  <button class="btn btn-gold" style="width:240px;margin-top:8px" onclick="nextHostQ()">التالي ←</button>
+</div>
+
+<!-- FINAL -->
+<div id="sFinal">
+  <div style="font-size:clamp(2rem,6vw,4rem);font-weight:900;color:var(--gold)">🏆 النتائج النهائية</div>
+  <div class="final-podium" id="fPodium"></div>
+  <div id="fFullLb" style="width:min(500px,90vw);display:flex;flex-direction:column;gap:7px;max-height:300px;overflow-y:auto"></div>
+  <button class="btn btn-ghost" style="width:220px" onclick="location.href='index.html'">🏠 الرئيسية</button>
+</div>
+
+</div><!-- /hRoot -->
+
+<script src="questions.js"></script>
+<script src="sound.js"></script>
+<script src="engine.js"></script>
+<script>
+let hName = '', hCat = Object.keys(QDB)[0], hDiff = 'medium', hCount = 10;
+let hRoomCode = '', hMyId = '';
+let hQuestions = [], hCurQ = 0;
+let hPlayers = {}, hAnswered = {};
+let hPrevScores = {};
+
+/* ── INIT ── */
+document.addEventListener('DOMContentLoaded', () => {
+  buildSetupCats();
+  setupToggle('setupDiff', 'd', v => hDiff = v);
+  setupToggle('setupCnt', 'n', v => hCount = parseInt(v));
+});
+
+function buildSetupCats() {
+  const el = document.getElementById('setupCats'); el.innerHTML = '';
+  Object.keys(QDB).forEach(cat => {
+    const b = document.createElement('button');
+    b.className = 'cat-btn' + (cat === hCat ? ' active' : '');
+    b.textContent = cat;
+    b.onclick = () => { el.querySelectorAll('.cat-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); hCat = cat; };
+    el.appendChild(b);
+  });
+}
+function setupToggle(id, attr, cb) {
+  const el = document.getElementById(id); if (!el) return;
+  el.querySelectorAll('.toggle-btn').forEach(b => b.addEventListener('click', () => {
+    el.querySelectorAll('.toggle-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); cb(b.dataset[attr]);
+  }));
+}
+
+/* ── START HOST ── */
+function startHost() {
+  hName = document.getElementById('setupName').value.trim() || 'مضيف';
+  hRoomCode = Game.genPin(); hMyId = Game.genId();
+  hQuestions = getQuestions(hCat, hDiff, hCount);
+  hCurQ = 0; hPlayers = {}; hAnswered = {};
+  hPlayers[hMyId] = { id: hMyId, name: hName, score: 0, host: true };
+
+  Game.wsClose();
+  Game.wsConnect(hRoomCode,
+    handleHostMsg,
+    () => {
+      showSection('sWait');
+      const pin = document.getElementById('hPin');
+      pin.textContent = hRoomCode;
+      const url = location.origin + location.pathname.replace('host.html','') + 'index.html?room=' + hRoomCode;
+      document.getElementById('hShareUrl').textContent = '🔗 ' + url;
+      document.getElementById('hShareUrl').dataset.url = url;
+      setInterval(() => Game.wsSend(hRoomCode, '_ping', {}, hMyId), 20000);
+      renderWaitPlayers();
+    },
+    reason => {
+      if (reason === 'all_failed')
+        document.getElementById('setupErr').innerHTML = '<div class="err">❌ تعذّر الاتصال. تحقق من شبكتك.</div>';
+    }
+  );
+}
+
+function copyHostLink() {
+  const url = document.getElementById('hShareUrl').dataset.url;
+  navigator.clipboard.writeText(url).then(() => {
+    document.getElementById('hShareUrl').textContent = '✅ تم النسخ!';
+    setTimeout(() => document.getElementById('hShareUrl').textContent = '🔗 ' + url, 2200);
+  }).catch(() => {});
+}
+
+/* ── MSG HANDLER ── */
+function handleHostMsg(d) {
+  if (d.type === '_ping') return;
+  if (d.type === 'join') {
+    hPlayers[d.from] = { id: d.from, name: d.name, score: 0, host: false };
+    Game.wsSend(hRoomCode, 'state', { players: hPlayers, questions: hQuestions, cat: hCat, diff: hDiff }, hMyId);
+    Sound.join();
+    renderWaitPlayers();
+    if (Object.keys(hPlayers).length >= 2) document.getElementById('btnHostStart').style.display = 'block';
+  }
+  if (d.type === 'answer') {
+    hAnswered[d.from] = true;
+    if (hPlayers[d.from]) hPlayers[d.from].score = (hPlayers[d.from].score || 0) + (d.pts || 0);
+    Game.wsSend(hRoomCode, 'answered', { pid: d.from, score: hPlayers[d.from].score }, hMyId);
+    updateHostLive();
+    updateAnswerCounts();
+  }
+}
+
+function renderWaitPlayers() {
+  const el = document.getElementById('hPlayers'); el.innerHTML = '';
+  Object.values(hPlayers).forEach(p => {
+    const c = document.createElement('div'); c.className = 'player-chip';
+    c.innerHTML = `<div class="rank-av ${Game.avClass(p.name)}" style="width:34px;height:34px;font-size:.95rem">${p.name[0]}</div><span>${p.name}</span>${p.host ? ' 👑' : ''}`;
+    el.appendChild(c);
+  });
+  const n = Object.keys(hPlayers).length;
+  document.getElementById('hStatus').textContent = n < 2 ? '⏳ في انتظار اللاعبين...' : `✅ ${n} لاعبون جاهزون`;
+}
+
+/* ── BEGIN GAME ── */
+function hostBegin() {
+  hAnswered = {};
+  Game.wsSend(hRoomCode, 'start', { questions: hQuestions, cat: hCat }, hMyId);
+  Sound.start();
+  showHostQuestion();
+}
+
+function showSection(id) {
+  document.querySelectorAll('#hRoot > div').forEach(el => el.style.display = 'none');
+  const el = document.getElementById(id);
+  if (el) { el.style.display = id === 'sQuestion' ? 'flex' : 'flex'; el.style.flexDirection = 'column'; }
+}
+
+function showHostQuestion() {
+  showSection('sQuestion');
+  const q = hQuestions[hCurQ];
+  hAnswered = {};
+
+  document.getElementById('hQBadge').textContent = `السؤال ${hCurQ+1}/${hQuestions.length}`;
+  document.getElementById('hQNum').textContent = String(hCurQ+1).padStart(2,'0');
+  document.getElementById('hQText').textContent = q.q;
+  document.getElementById('hCatPill').textContent = hCat;
+
+  const db = document.getElementById('hDiffBadge');
+  const dcls = {easy:'pill-green',medium:'pill-gold',hard:'pill-red'};
+  const dlbl = {easy:'سهل',medium:'متوسط',hard:'صعب'};
+  db.className = 'pill ' + (dcls[q.d]||'pill-gold');
+  db.textContent = dlbl[q.d]||'';
+
+  buildHostAnswers(q);
+  updateHostLive();
+
+  // Timer bar animation
+  const bar = document.getElementById('hTimerBar');
+  const disp = document.getElementById('hTimerDisplay');
+  bar.style.transition = 'none';
+  bar.style.width = '100%';
+  let t = 20;
+  disp.textContent = t;
+  setTimeout(() => {
+    bar.style.transition = `width ${t}s linear`;
+    bar.style.width = '0%';
+  }, 100);
+
+  Game.startTimer(
+    time => {
+      disp.textContent = time;
+      disp.style.color = time > 10 ? 'var(--gold)' : time > 5 ? 'var(--orange)' : 'var(--red)';
+    },
+    () => { revealHostAnswer(); }
+  );
+}
+
+function buildHostAnswers(q) {
+  const grid = document.getElementById('hAnswers'); grid.innerHTML = '';
+  const cls = ['h-ans-red','h-ans-blue','h-ans-gold','h-ans-green'];
+  const shapes = ['▲','◆','●','■'];
+  q.a.forEach((ans, i) => {
+    const card = document.createElement('div');
+    card.className = `h-ans-card ${cls[i]}`;
+    card.id = `hAns_${i}`;
+    card.innerHTML = `<div style="font-size:1.4rem;min-width:32px">${shapes[i]}</div><span style="flex:1">${ans}</span><div class="h-cnt" id="hCnt_${i}">0</div><div class="h-bar" id="hBar_${i}" style="width:0%"></div>`;
+    grid.appendChild(card);
+  });
+}
+
+function updateAnswerCounts() {
+  // Count who answered (we don't know which answer they chose on host screen for fairness)
+  const total = Object.keys(hAnswered).length;
+  const allPlayers = Object.keys(hPlayers).length;
+  // Show total answered
+  document.querySelectorAll('[id^="hCnt_"]').forEach((el, i) => {
+    el.textContent = i === 0 ? total : '';
+  });
+  // Update bar proportionally
+  const bar0 = document.getElementById('hBar_0');
+  if (bar0) bar0.style.width = allPlayers ? `${(total/allPlayers)*100}%` : '0%';
+}
+
+function revealHostAnswer() {
+  Game.stopTimer();
+  const q = hQuestions[hCurQ];
+  const card = document.getElementById(`hAns_${q.c}`);
+  if (card) card.classList.add('revealed');
+  setTimeout(() => {
+    showInterRound();
+  }, 2000);
+}
+
+function updateHostLive() {
+  const panel = document.getElementById('hLivePanel'); panel.innerHTML = '';
+  Object.values(hPlayers).forEach(p => {
+    const c = document.createElement('div');
+    c.className = 'live-chip' + (hAnswered[p.id] ? ' done' : '');
+    c.innerHTML = `<div class="live-dot"></div><div class="rank-av ${Game.avClass(p.name)}" style="width:22px;height:22px;font-size:.65rem">${p.name[0]}</div>${p.name}`;
+    panel.appendChild(c);
+  });
+}
+
+function showInterRound() {
+  showSection('sReveal');
+  document.getElementById('rvQNum').textContent = hCurQ + 1;
+
+  const players = Object.values(hPlayers).map(p => ({
+    ...p,
+    delta: p.score - (hPrevScores[p.id] || 0)
+  }));
+  Object.values(hPlayers).forEach(p => hPrevScores[p.id] = p.score);
+
+  players.sort((a, b) => b.score - a.score);
+  const lb = document.getElementById('rvLb'); lb.innerHTML = '';
+  const medals = ['🥇','🥈','🥉'];
+  players.forEach((p, i) => {
+    const row = document.createElement('div');
+    row.className = 'rank-row';
+    row.style.fontSize = '1.05rem';
+    const delta = p.delta > 0 ? `<span class="rank-delta" style="font-size:.9rem">+${p.delta}</span>` : '';
+    row.innerHTML = `
+      <div class="rank-num" style="font-size:1.1rem">${medals[i]||i+1}</div>
+      <div class="rank-av ${Game.avClass(p.name)}" style="width:38px;height:38px;font-size:1.05rem">${p.name[0]}</div>
+      <div class="rank-name">${p.name}</div>
+      ${delta}
+      <div class="rank-score" style="font-size:1.1rem">${(p.score||0).toLocaleString('ar')}</div>
+    `;
+    lb.appendChild(row);
+  });
+
+  if (hCurQ + 1 >= hQuestions.length) {
+    document.querySelector('#sReveal .btn').textContent = '🏆 النتائج النهائية';
+    document.querySelector('#sReveal .btn').onclick = showHostFinal;
+  } else {
+    document.querySelector('#sReveal .btn').textContent = 'السؤال التالي ←';
+    document.querySelector('#sReveal .btn').onclick = nextHostQ;
+  }
+}
+
+function nextHostQ() {
+  hCurQ++;
+  if (hCurQ >= hQuestions.length) showHostFinal();
+  else showHostQuestion();
+}
+
+function showHostFinal() {
+  showSection('sFinal');
+  Game.wsSend(hRoomCode, 'final', { players: hPlayers }, hMyId);
+
+  const players = Object.values(hPlayers).sort((a, b) => b.score - a.score);
+
+  // Big podium
+  const fp = document.getElementById('fPodium'); fp.innerHTML = '';
+  const ord = [players[1], players[0], players[2]].filter(Boolean);
+  const cls = ['f-pod-2','f-pod-1','f-pod-3'];
+  const medals = ['🥈','🥇','🥉'];
+  ord.forEach((p, i) => {
+    const d = document.createElement('div'); d.className = `f-pod-item ${cls[i]}`;
+    d.innerHTML = `
+      <div class="f-pod-av ${Game.avClass(p.name)}">${p.name[0]}</div>
+      <div class="f-pod-name">${p.name}</div>
+      <div class="f-pod-block">
+        <div style="font-size:2rem">${medals[i]}</div>
+        <div style="font-weight:900;font-size:1.1rem;font-family:'Space Grotesk',sans-serif">${(p.score||0).toLocaleString()}</div>
+      </div>
+    `;
+    fp.appendChild(d);
+  });
+
+  // Full lb
+  const lb = document.getElementById('fFullLb'); lb.innerHTML = '';
+  players.forEach((p, i) => {
+    const row = document.createElement('div'); row.className = 'rank-row';
+    row.style.fontSize = '1.05rem';
+    const m = ['🥇','🥈','🥉'];
+    row.innerHTML = `
+      <div class="rank-num">${m[i]||i+1}</div>
+      <div class="rank-av ${Game.avClass(p.name)}" style="width:38px;height:38px">${p.name[0]}</div>
+      <div class="rank-name">${p.name}</div>
+      <div class="rank-score" style="font-size:1.1rem">${(p.score||0).toLocaleString('ar')}</div>
+    `;
+    lb.appendChild(row);
+  });
+
+  Sound.victory();
+  Game.confetti(100);
+}
+</script>
+</body>
+</html>

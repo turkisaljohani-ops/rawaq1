@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f7c948">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="رواق">
+<title>رواق - لعبة الأسئلة</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="cosmic-bg"></div>
+<div class="stars"></div>
+
+<!-- ════════════════════════════════════════
+     SCREEN: HOME
+════════════════════════════════════════ -->
+<div id="sHome" class="screen active page" style="justify-content:center;align-items:center;padding:40px 20px;gap:28px;text-align:center">
+  <div class="logo">رواق</div>
+  <div class="subtitle" style="letter-spacing:5px;font-size:.82rem">لعبة الأسئلة الممتعة</div>
+
+  <div style="display:flex;gap:13px;flex-wrap:wrap;justify-content:center;max-width:500px">
+    <div class="mode-card" onclick="goSolo()" data-mode="solo">
+      <div style="font-size:2.6rem">🎮</div>
+      <div style="font-weight:900;font-size:1.05rem">لعب فردي</div>
+      <div style="font-size:.76rem;color:var(--text2);line-height:1.5">العب بمفردك واختبر معلوماتك</div>
+    </div>
+    <div class="mode-card" onclick="goCreate()">
+      <div style="font-size:2.6rem">🌐</div>
+      <div style="font-weight:900;font-size:1.05rem">إنشاء غرفة</div>
+      <div style="font-size:.76rem;color:var(--text2);line-height:1.5">أنشئ غرفة وادعُ أصدقاءك</div>
+    </div>
+    <div class="mode-card" onclick="goJoin()">
+      <div style="font-size:2.6rem">🔗</div>
+      <div style="font-weight:900;font-size:1.05rem">انضم للعبة</div>
+      <div style="font-size:.76rem;color:var(--text2);line-height:1.5">أدخل رمز الغرفة وانضم</div>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:10px">
+    <button class="sound-btn" id="soundBtn" onclick="toggleSound()" title="صوت">🔊</button>
+    <span style="font-size:.75rem;color:var(--text3)">v3.0</span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SCREEN: SOLO SETUP
+════════════════════════════════════════ -->
+<div id="sSolo" class="screen page" style="align-items:center;justify-content:center;padding:30px 16px;gap:0">
+  <div class="title-lg" style="margin-bottom:20px">🎮 اللعب الفردي</div>
+  <div class="card container" style="gap:14px;display:flex;flex-direction:column;max-width:460px">
+    <div class="label">👤 اسمك</div>
+    <input class="inp" id="soloName" placeholder="أدخل اسمك...">
+    <div class="dv"></div>
+    <div class="label">🎚️ مستوى الصعوبة</div>
+    <div class="toggle-row" id="diffRow">
+      <button class="toggle-btn" data-d="easy">سهل 🟢</button>
+      <button class="toggle-btn active" data-d="medium">متوسط 🟡</button>
+      <button class="toggle-btn" data-d="hard">صعب 🔴</button>
+      <button class="toggle-btn" data-d="all">مختلط 🎲</button>
+    </div>
+    <div class="dv"></div>
+    <div class="label">🎯 الفئة</div>
+    <div class="cat-grid" id="soloCats"></div>
+    <div class="dv"></div>
+    <div class="label">📋 عدد الأسئلة</div>
+    <div class="toggle-row" id="soloCntRow">
+      <button class="toggle-btn" data-n="5">5</button>
+      <button class="toggle-btn active" data-n="10">10</button>
+      <button class="toggle-btn" data-n="15">15</button>
+    </div>
+    <button class="btn btn-gold" onclick="startSolo()" style="margin-top:4px">🚀 ابدأ اللعبة</button>
+    <button class="btn btn-ghost btn-sm" onclick="Game.show('sHome')">← رجوع</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SCREEN: CREATE ROOM
+════════════════════════════════════════ -->
+<div id="sCreate" class="screen page" style="align-items:center;justify-content:center;padding:30px 16px;gap:0">
+  <div class="title-lg" style="margin-bottom:20px">🌐 إنشاء غرفة</div>
+  <div class="card container" style="gap:14px;display:flex;flex-direction:column;max-width:460px">
+    <div class="label">👤 اسمك (المضيف)</div>
+    <input class="inp" id="hostName" placeholder="أدخل اسمك...">
+    <div class="dv"></div>
+    <div class="label">🎚️ مستوى الصعوبة</div>
+    <div class="toggle-row" id="createDiffRow">
+      <button class="toggle-btn" data-d="easy">سهل 🟢</button>
+      <button class="toggle-btn active" data-d="medium">متوسط 🟡</button>
+      <button class="toggle-btn" data-d="hard">صعب 🔴</button>
+      <button class="toggle-btn" data-d="all">مختلط 🎲</button>
+    </div>
+    <div class="dv"></div>
+    <div class="label">🎯 الفئة</div>
+    <div class="cat-grid" id="createCats"></div>
+    <div class="dv"></div>
+    <div class="label">📋 عدد الأسئلة</div>
+    <div class="toggle-row" id="createCntRow">
+      <button class="toggle-btn" data-n="5">5</button>
+      <button class="toggle-btn active" data-n="10">10</button>
+      <button class="toggle-btn" data-n="15">15</button>
+    </div>
+    <button class="btn btn-gold" id="btnCreate" onclick="createRoom()">✨ إنشاء الغرفة</button>
+    <div id="createErr"></div>
+    <button class="btn btn-ghost btn-sm" onclick="Game.show('sHome')">← رجوع</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SCREEN: JOIN ROOM
+════════════════════════════════════════ -->
+<div id="sJoin" class="screen page" style="align-items:center;justify-content:center;padding:30px 16px;gap:0">
+  <div class="title-lg" style="margin-bottom:20px">🔗 انضم للعبة</div>
+  <div class="card container" style="gap:14px;display:flex;flex-direction:column;max-width:380px">
+    <div class="label">👤 اسمك</div>
+    <input class="inp" id="joinName" placeholder="أدخل اسمك...">
+    <div class="dv"></div>
+    <div class="label">🔑 رمز الغرفة</div>
+    <input class="inp" id="joinCode" placeholder="A3X9" maxlength="4"
+      style="letter-spacing:10px;font-size:1.7rem;font-weight:900;text-transform:uppercase;font-family:'Space Grotesk',sans-serif">
+    <button class="btn btn-blue" id="btnJoin" onclick="joinRoom()">🚀 انضم الآن</button>
+    <div id="joinErr"></div>
+    <button class="btn btn-ghost btn-sm" onclick="Game.show('sHome')">← رجوع</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SCREEN: LOBBY
+════════════════════════════════════════ -->
+<div id="sLobby" class="screen page" style="align-items:center;justify-content:center;padding:28px 16px;gap:16px;text-align:center">
+  <div class="title-lg">⏳ قاعة الانتظار</div>
+  <div class="pin-box" style="width:min(340px,90vw)">
+    <div style="font-size:.75rem;color:var(--text2);margin-bottom:4px">رمز الغرفة</div>
+    <div class="pin-code" id="lobbyPin">----</div>
+    <div style="font-size:.7rem;color:var(--text3);margin-top:4px">شارك الرمز مع أصدقائك</div>
+  </div>
+  <div id="shareBox" onclick="copyLink()"
+    style="background:rgba(255,255,255,.05);border:1px solid var(--border2);border-radius:11px;padding:9px 14px;font-size:.76rem;color:var(--text2);cursor:pointer;max-width:360px;word-break:break-all;transition:all .2s"
+    onmouseover="this.style.background='rgba(255,255,255,.09)'" onmouseout="this.style.background='rgba(255,255,255,.05)'">
+    🔗 اضغط لنسخ رابط الدعوة
+  </div>
+  <div id="lobbyPill" class="pill pill-gold">⏳ جاري الإعداد...</div>
+  <div style="font-size:.8rem;color:var(--text2);font-weight:700;align-self:flex-start;padding-right:14px">👥 اللاعبون</div>
+  <div id="lobbyPlayers" style="display:flex;flex-direction:column;gap:7px;width:min(360px,90vw)"></div>
+  <div id="wDots" style="display:flex;align-items:center;gap:4px">
+    <span class="dot-pulse"></span><span class="dot-pulse" style="animation-delay:.2s"></span><span class="dot-pulse" style="animation-delay:.4s"></span>
+    <span style="margin-right:8px;font-size:.8rem;color:var(--text2)">في انتظار اللاعبين...</span>
+  </div>
+  <button class="btn btn-green" id="btnStartOnline" style="display:none;width:min(320px,88vw)" onclick="hostStart()">🚀 ابدأ اللعبة</button>
+  <button class="btn btn-ghost btn-sm" style="width:min(320px,88vw)" onclick="leaveRoom()">← مغادرة</button>
+</div>
+
+<!-- ════════════════════════════════════════
+     SCREEN: COUNTDOWN
+════════════════════════════════════════ -->
+<div id="sCd" class="screen page" style="align-items:center;justify-content:center;gap:12px;text-align:center">
+  <div class="subtitle" id="cdLbl" style="font-size:1.2rem;letter-spacing:3px">استعد...</div>
+  <div class="cd-num" id="cdNum">3</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SCREEN: QUESTION
+════════════════════════════════════════ -->
+<div id="sQ" class="screen page" style="justify-content:flex-start;gap:0">
+  <!-- Top bar -->
+  <div class="top-bar" style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:rgba(0,0,0,.38);border-bottom:1px solid rgba(255,255,255,.05);backdrop-filter:blur(14px);position:sticky;top:0;z-index:10">
+    <div style="display:flex;align-items:center;gap:8px">
+      <span style="background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:4px 11px;font-size:.8rem;color:var(--text2)" id="qBadge">1/10</span>
+      <span id="diffBadge" class="pill pill-gold" style="font-size:.7rem"></span>
+    </div>
+    <div class="timer-wrap">
+      <svg class="timer-svg" width="56" height="56" viewBox="0 0 56 56">
+        <circle class="timer-track" cx="28" cy="28" r="26"/>
+        <circle class="timer-prog" id="timerProg" cx="28" cy="28" r="26" style="stroke-dasharray:163;stroke-dashoffset:0"/>
+      </svg>
+      <div class="timer-num" id="timerNum">20</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:5px;font-weight:900;color:var(--gold);font-size:1rem;background:rgba(247,201,72,.1);border:1px solid rgba(247,201,72,.2);border-radius:18px;padding:4px 12px;font-family:'Space Grotesk',sans-serif">
+      ⭐ <span id="scoreTop">0</span>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+
+  <!-- Question area -->
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px 14px;gap:14px;width:100%">
+    <div class="pill pill-purple" id="catChip" style="font-size:.78rem"></div>
+    <div class="host-q-text" id="qText" style="font-size:clamp(1.05rem,3vw,1.7rem)"></div>
+    <div class="ans-grid" id="ansGrid"></div>
+  </div>
+
+  <!-- Live panel -->
+  <div class="live-panel" id="livePanel" style="display:none"></div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SCREEN: FEEDBACK
+════════════════════════════════════════ -->
+<div id="sFb" class="screen page" style="align-items:center;justify-content:center;gap:15px;padding:28px 18px;text-align:center">
+  <div id="fbIcon" style="font-size:5rem;animation:popIn .5s cubic-bezier(.34,1.56,.64,1)">🎉</div>
+  <div id="fbTitle" style="font-size:clamp(1.8rem,6vw,2.8rem);font-weight:900;animation:popIn .5s .1s both cubic-bezier(.34,1.56,.64,1)"></div>
+  <div id="fbMot" style="font-size:1rem;font-weight:700;color:var(--text);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:12px 22px;max-width:370px;line-height:1.55"></div>
+  <div id="fbAns" style="font-size:.9rem;color:var(--text2);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:11px;padding:10px 18px;max-width:370px"></div>
+  <div id="fbStreak" style="display:none;background:linear-gradient(135deg,rgba(168,85,247,.2),rgba(61,142,248,.2));border:1px solid rgba(168,85,247,.3);border-radius:12px;padding:8px 20px;font-size:.9rem;color:#c084fc;font-weight:700"></div>
+  <div id="fbPts" style="font-size:2rem;font-weight:900;color:var(--gold);text-shadow:0 0 26px rgba(247,201,72,.45);font-family:'Space Grotesk',sans-serif"></div>
+
+  <!-- Mini rank after each question -->
+  <div id="midRankWrap" style="width:min(360px,90vw);display:none">
+    <div style="font-size:.8rem;color:var(--text2);margin-bottom:7px;font-weight:700">📊 الترتيب الحالي</div>
+    <div id="midRank" style="display:flex;flex-direction:column;gap:5px"></div>
+  </div>
+
+  <button class="btn btn-blue" id="btnNext" style="width:min(280px,82vw)" onclick="nextQ()">التالي ←</button>
+</div>
+
+<!-- ════════════════════════════════════════
+     SCREEN: FINAL LEADERBOARD
+════════════════════════════════════════ -->
+<div id="sLb" class="screen page" style="align-items:center;padding:28px 16px 40px;gap:15px;overflow-y:auto">
+  <div class="title-lg">🏆 النتائج النهائية</div>
+  <div id="lbSub" class="subtitle"></div>
+  <div class="podium" id="podium"></div>
+  <div id="statsRow" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"></div>
+  <div id="fullLb" style="width:min(390px,92vw);display:flex;flex-direction:column;gap:6px"></div>
+  <button class="btn btn-green" style="width:min(300px,86vw)" onclick="restart()">🔄 العب مجدداً</button>
+  <button class="btn btn-ghost btn-sm" style="width:min(300px,86vw)" onclick="Game.show('sHome')">🏠 الرئيسية</button>
+</div>
+
+<!-- ── GLOBAL UI ── -->
+<div class="confetti-box" id="confettiBox"></div>
+<div class="toast" id="toast"></div>
+
+<!-- PWA Install Banner -->
+<div class="pwa-banner" id="pwaBanner">
+  <div style="font-size:1.6rem">📱</div>
+  <div style="flex:1">
+    <div style="font-weight:900;font-size:.9rem">ثبّت رواق على هاتفك</div>
+    <div style="font-size:.75rem;color:var(--text2)">العب بدون إنترنت!</div>
+  </div>
+  <button class="btn btn-gold btn-sm" id="pwaInstallBtn" style="width:auto;padding:9px 18px">تثبيت</button>
+  <button class="btn btn-ghost btn-sm" style="width:auto;padding:9px 12px" onclick="document.getElementById('pwaBanner').classList.remove('show')">✕</button>
+</div>
+
+<style>
+.mode-card{background:rgba(255,255,255,.055);border:2px solid rgba(255,255,255,.09);border-radius:20px;padding:24px 20px;width:155px;cursor:pointer;transition:all .22s;display:flex;flex-direction:column;gap:8px;text-align:center;backdrop-filter:blur(10px)}
+.mode-card:hover{transform:translateY(-5px);border-color:rgba(247,201,72,.45);background:rgba(247,201,72,.08);box-shadow:0 14px 40px rgba(247,201,72,.13)}
+.dot-pulse{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin:0 2px;animation:dotB 1.2s ease-in-out infinite}
+@keyframes dotB{0%,80%,100%{transform:scale(.65);opacity:.45}40%{transform:scale(1);opacity:1}}
+.pl-row{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:10px 14px;animation:slideIn .3s ease}
+@keyframes slideIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+</style>
+
+<script src="questions.js"></script>
+<script src="sound.js"></script>
+<script src="engine.js"></script>
+<script>
+/* ════════════════════════════════════════
+   APP STATE
+════════════════════════════════════════ */
+let mode = 'solo', playerName = '', roomCode = '', myId = '', isHost = false;
+let currentCat = Object.keys(QDB)[0], qCount = 10, difficulty = 'medium';
+let questions = [], curQ = 0, score = 0, streak = 0, correctCount = 0;
+let answered = false;
+let onlinePlayers = {}, answeredQ = {};
+let prevScores = {};
+
+/* ════════════════════════════════════════
+   INIT
+════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  buildCats('soloCats');
+  buildCats('createCats');
+  buildToggles('diffRow', 'd', v => difficulty = v);
+  buildToggles('createDiffRow', 'd', v => difficulty = v);
+  buildToggles('soloCntRow', 'n', v => qCount = parseInt(v));
+  buildToggles('createCntRow', 'n', v => qCount = parseInt(v));
+  updateSoundBtn();
+
+  // Auto-join from URL
+  const c = new URLSearchParams(location.search).get('room');
+  if (c) {
+    document.getElementById('joinCode').value = c.toUpperCase();
+    Game.show('sJoin');
+  }
+});
+
+/* ── Build Category Buttons ── */
+function buildCats(id) {
+  const el = document.getElementById(id); el.innerHTML = '';
+  Object.keys(QDB).forEach(cat => {
+    const b = document.createElement('button');
+    b.className = 'cat-btn' + (cat === currentCat ? ' active' : '');
+    b.textContent = cat;
+    b.onclick = () => {
+      el.querySelectorAll('.cat-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); currentCat = cat; Sound.click();
+    };
+    el.appendChild(b);
+  });
+}
+
+/* ── Build Toggle Groups ── */
+function buildToggles(id, attr, cb) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.querySelectorAll('.toggle-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      el.querySelectorAll('.toggle-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      cb(b.dataset[attr]);
+      Sound.click();
+    });
+  });
+}
+
+/* ── Sound Button ── */
+function updateSoundBtn() {
+  document.getElementById('soundBtn').textContent = Sound.enabled ? '🔊' : '🔇';
+}
+function toggleSound() {
+  const on = Sound.toggle();
+  updateSoundBtn();
+  if (on) Sound.click();
+}
+
+/* ════════════════════════════════════════
+   NAVIGATION
+════════════════════════════════════════ */
+function goSolo() {
+  currentCat = Object.keys(QDB)[0];
+  buildCats('soloCats');
+  Sound.click();
+  Game.show('sSolo');
+}
+function goCreate() {
+  currentCat = Object.keys(QDB)[0];
+  buildCats('createCats');
+  Sound.click();
+  Game.show('sCreate');
+}
+function goJoin() {
+  Sound.click();
+  Game.show('sJoin');
+}
+
+/* ════════════════════════════════════════
+   SOLO MODE
+════════════════════════════════════════ */
+function startSolo() {
+  playerName = document.getElementById('soloName').value.trim() || 'لاعب';
+  mode = 'solo';
+  questions = getQuestions(currentCat, difficulty, qCount);
+  if (!questions.length) {
+    alert('لا توجد أسئلة بهذه المعايير. جرب فئة أو مستوى مختلف.');
+    return;
+  }
+  curQ = 0; score = 0; streak = 0; correctCount = 0;
+  Sound.start();
+  Game.show('sCd');
+  Game.countdown(showQuestion);
+}
+
+/* ════════════════════════════════════════
+   CREATE ROOM
+════════════════════════════════════════ */
+function createRoom() {
+  playerName = document.getElementById('hostName').value.trim() || 'مضيف';
+  isHost = true; mode = 'host';
+  roomCode = Game.genPin(); myId = Game.genId();
+
+  const btn = document.getElementById('btnCreate');
+  btn.disabled = true; btn.textContent = '⏳ جاري الاتصال...';
+
+  questions = getQuestions(currentCat, difficulty, qCount);
+  curQ = 0; score = 0; streak = 0; correctCount = 0; answeredQ = {};
+  onlinePlayers = {};
+  onlinePlayers[myId] = { id: myId, name: playerName, score: 0, host: true };
+
+  Game.wsClose();
+  Game.wsConnect(roomCode,
+    handleOnlineMsg,
+    () => {
+      btn.disabled = false; btn.textContent = '✨ إنشاء الغرفة';
+      Sound.join();
+      showLobby();
+      setInterval(() => Game.wsSend(roomCode, '_ping', {}, myId), 20000);
+    },
+    reason => {
+      btn.disabled = false; btn.textContent = '✨ إنشاء الغرفة';
+      if (reason === 'all_failed')
+        document.getElementById('createErr').innerHTML = `<div class="err">❌ تعذّر الاتصال بالإنترنت. تحقق من شبكتك وحاول مجدداً.</div>`;
+    }
+  );
+}
+
+/* ════════════════════════════════════════
+   JOIN ROOM
+════════════════════════════════════════ */
+function joinRoom() {
+  const name = document.getElementById('joinName').value.trim() || 'لاعب';
+  const code = document.getElementById('joinCode').value.trim().toUpperCase();
+  if (code.length < 4) { showErr('joinErr', 'أدخل رمز الغرفة كاملاً'); return; }
+
+  playerName = name; mode = 'guest'; isHost = false;
+  roomCode = code; myId = Game.genId();
+
+  const btn = document.getElementById('btnJoin');
+  btn.disabled = true; btn.textContent = '⏳ جاري الاتصال...';
+  showErr('joinErr', '');
+
+  Game.wsClose();
+  Game.wsConnect(roomCode,
+    handleOnlineMsg,
+    () => {
+      btn.disabled = false; btn.textContent = '🚀 انضم الآن';
+      Game.wsSend(roomCode, 'join', { name: playerName, id: myId }, myId);
+      showLobby();
+      setPill('lobbyPill', 'wait', '⏳ في انتظار رد المضيف...');
+      setTimeout(() => {
+        const p = document.getElementById('lobbyPill');
+        if (p && p.textContent.includes('انتظار رد المضيف'))
+          setPill('lobbyPill', 'err', '⚠️ لا رد. تأكد أن المضيف أنشأ الغرفة أولاً.');
+      }, 9000);
+    },
+    reason => {
+      btn.disabled = false; btn.textContent = '🚀 انضم الآن';
+      if (reason === 'all_failed') showErr('joinErr', '❌ تعذّر الاتصال. تحقق من شبكتك.');
+    }
+  );
+}
+
+/* ════════════════════════════════════════
+   ONLINE MESSAGE HANDLER
+════════════════════════════════════════ */
+function handleOnlineMsg(d) {
+  if (d.type === '_ping') return;
+
+  if (isHost) {
+    if (d.type === 'join') {
+      onlinePlayers[d.from] = { id: d.from, name: d.name, score: 0, host: false };
+      renderLobbyPlayers();
+      // Send state back to joiner
+      Game.wsSend(roomCode, 'state', {
+        players: onlinePlayers, questions, cat: currentCat, diff: difficulty
+      }, myId);
+      Sound.join();
+      if (Object.keys(onlinePlayers).length >= 2)
+        document.getElementById('btnStartOnline').style.display = 'block';
+    }
+    if (d.type === 'answer') {
+      answeredQ[d.from] = true;
+      if (onlinePlayers[d.from]) onlinePlayers[d.from].score = (onlinePlayers[d.from].score || 0) + (d.pts || 0);
+      Game.wsSend(roomCode, 'answered', { pid: d.from, score: onlinePlayers[d.from].score }, myId);
+      updateLivePanel();
+    }
+  }
+
+  if (!isHost) {
+    if (d.type === 'state') {
+      if (d.players) onlinePlayers = d.players;
+      if (d.questions) questions = d.questions;
+      if (d.cat) currentCat = d.cat;
+      renderLobbyPlayers();
+      setPill('lobbyPill', 'ok', '✅ متصل بالغرفة بنجاح');
+      Sound.join();
+    }
+    if (d.type === 'start') {
+      if (d.questions) questions = d.questions;
+      curQ = 0; score = 0; streak = 0; correctCount = 0; answeredQ = {};
+      Sound.start();
+      Game.show('sCd');
+      Game.countdown(showQuestion);
+    }
+    if (d.type === 'answered') {
+      answeredQ[d.pid] = true;
+      if (onlinePlayers[d.pid]) onlinePlayers[d.pid].score = d.score;
+      updateLivePanel();
+    }
+    if (d.type === 'final') {
+      if (d.players) onlinePlayers = d.players;
+    }
+  }
+}
+
+/* ════════════════════════════════════════
+   LOBBY
+════════════════════════════════════════ */
+function showLobby() {
+  Game.show('sLobby');
+  document.getElementById('lobbyPin').textContent = roomCode;
+  const url = location.origin + location.pathname + '?room=' + roomCode;
+  const shareBox = document.getElementById('shareBox');
+  shareBox.textContent = '🔗 ' + url;
+  shareBox.dataset.url = url;
+  document.getElementById('btnStartOnline').style.display = 'none';
+  if (isHost) setPill('lobbyPill', 'ok', '✅ الغرفة جاهزة — شارك الرمز');
+  renderLobbyPlayers();
+}
+
+function copyLink() {
+  const url = document.getElementById('shareBox').dataset.url || location.href;
+  navigator.clipboard.writeText(url).then(() => {
+    document.getElementById('shareBox').textContent = '✅ تم نسخ الرابط!';
+    setTimeout(() => document.getElementById('shareBox').textContent = '🔗 ' + url, 2300);
+  }).catch(() => {});
+  Sound.click();
+}
+
+function renderLobbyPlayers() {
+  const el = document.getElementById('lobbyPlayers'); el.innerHTML = '';
+  Object.entries(onlinePlayers).forEach(([id, p]) => {
+    const r = document.createElement('div'); r.className = 'pl-row';
+    r.innerHTML = `<div class="rank-av ${Game.avClass(p.name)}" style="width:36px;height:36px;font-size:1rem">${p.name[0]}</div>
+      <div style="flex:1;font-weight:700">${p.name}${id === myId ? ' (أنت)' : ''}</div>
+      ${p.host ? '<span class="pill pill-gold" style="font-size:.7rem">مضيف 👑</span>' : ''}`;
+    el.appendChild(r);
+  });
+  if (isHost && Object.keys(onlinePlayers).length >= 2)
+    document.getElementById('btnStartOnline').style.display = 'block';
+}
+
+function hostStart() {
+  if (!isHost) return;
+  answeredQ = {};
+  Game.wsSend(roomCode, 'start', { questions, cat: currentCat }, myId);
+  Sound.start();
+  Game.show('sCd');
+  Game.countdown(showQuestion);
+}
+
+function leaveRoom() {
+  Game.wsClose(); onlinePlayers = {};
+  Sound.click(); Game.show('sHome');
+}
+
+/* ════════════════════════════════════════
+   QUESTION
+════════════════════════════════════════ */
+function showQuestion() {
+  Game.show('sQ'); answered = false; answeredQ = {};
+
+  const q = questions[curQ];
+  document.getElementById('qBadge').textContent = `${curQ + 1}/${questions.length}`;
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('scoreTop').textContent = score.toLocaleString('ar');
+  document.getElementById('catChip').textContent = currentCat;
+  document.getElementById('progressFill').style.width = `${(curQ / questions.length) * 100}%`;
+
+  // Difficulty badge
+  const db = document.getElementById('diffBadge');
+  const dcls = { easy: 'pill-green', medium: 'pill-gold', hard: 'pill-red' };
+  const dlbl = { easy: 'سهل', medium: 'متوسط', hard: 'صعب' };
+  db.className = 'pill ' + (dcls[q.d] || 'pill-gold');
+  db.textContent = dlbl[q.d] || '';
+
+  Game.buildAnswers(q, 'ansGrid', selectAnswer);
+
+  if (mode !== 'solo') updateLivePanel();
+  else document.getElementById('livePanel').style.display = 'none';
+
+  Game.startTimer(
+    t => Game.updateTimerUI(t, 'timerProg', 'timerNum'),
+    () => { if (!answered) timeUp(); }
+  );
+}
+
+/* ── Answer Select ── */
+function selectAnswer(idx, btn) {
+  if (answered) return;
+  answered = true;
+  Game.stopTimer();
+
+  const q = questions[curQ];
+  const isOk = idx === q.c;
+  const pts = isOk ? Game.calcScore(parseInt(document.getElementById('timerNum').textContent), q.d) : 0;
+
+  score += pts;
+  if (isOk) { streak++; correctCount++; Sound.correct(); }
+  else { streak = 0; Sound.wrong(); }
+
+  Game.revealAnswers('ansGrid', q.c, idx);
+
+  // Online sync
+  if (mode === 'guest' && isOk !== undefined)
+    Game.wsSend(roomCode, 'answer', { idx, pts }, myId);
+  if (mode === 'host') {
+    answeredQ[myId] = true;
+    onlinePlayers[myId].score = (onlinePlayers[myId].score || 0) + pts;
+    Game.wsSend(roomCode, 'answered', { pid: myId, score: onlinePlayers[myId].score }, myId);
+    updateLivePanel();
+  }
+
+  if (streak >= 3) {
+    const msg = Game.MSG.streak[streak] || `🔥 ${streak} إجابات متتالية!`;
+    Game.showToast(msg); Sound.streak();
+  }
+
+  setTimeout(() => showFeedback(isOk, pts, q.a[q.c], false), 950);
+}
+
+function timeUp() {
+  answered = true; streak = 0;
+  Game.stopTimer(); Sound.timeout();
+  Game.revealAnswers('ansGrid', questions[curQ].c, -1);
+  setTimeout(() => showFeedback(false, 0, questions[curQ].a[questions[curQ].c], true), 950);
+}
+
+function updateLivePanel() {
+  const panel = document.getElementById('livePanel');
+  if (mode === 'solo') { panel.style.display = 'none'; return; }
+  panel.style.display = 'flex'; panel.innerHTML = '';
+  Object.entries(onlinePlayers).forEach(([id, p]) => {
+    const c = document.createElement('div');
+    c.className = 'live-chip' + (answeredQ[id] ? ' done' : '');
+    c.innerHTML = `<div class="live-dot"></div>${p.name}`;
+    panel.appendChild(c);
+  });
+}
+
+/* ════════════════════════════════════════
+   FEEDBACK
+════════════════════════════════════════ */
+function showFeedback(isOk, pts, corAns, timedOut) {
+  Game.show('sFb');
+
+  document.getElementById('fbIcon').textContent = timedOut ? '⏰' : isOk ? '🎉' : '😅';
+  const ft = document.getElementById('fbTitle');
+  ft.textContent = timedOut ? 'انتهى الوقت!' : isOk ? 'إجابة صحيحة!' : 'إجابة خاطئة!';
+  ft.style.color = isOk ? 'var(--green)' : 'var(--red)';
+
+  document.getElementById('fbMot').textContent =
+    timedOut ? Game.rnd(Game.MSG.timeout) :
+    isOk     ? Game.rnd(Game.MSG.correct) :
+               Game.rnd(Game.MSG.wrong);
+
+  document.getElementById('fbAns').innerHTML = `الإجابة الصحيحة: <strong style="color:var(--gold)">${corAns}</strong>`;
+
+  const stk = document.getElementById('fbStreak');
+  if (streak >= 2) { stk.style.display = 'block'; stk.textContent = `🔥 سلسلة ${streak} إجابات صحيحة متتالية!`; }
+  else stk.style.display = 'none';
+
+  document.getElementById('fbPts').textContent =
+    isOk ? `+${pts.toLocaleString('ar')} نقطة ⭐` :
+    timedOut ? '⏰ لا نقاط' : '✗ لا نقاط';
+
+  document.getElementById('btnNext').textContent =
+    curQ + 1 >= questions.length ? '🏆 النتائج النهائية' : 'السؤال التالي ←';
+
+  // Mid-game ranking
+  showMidRank();
+
+  if (isOk) Game.confetti(20);
+}
+
+function showMidRank() {
+  const wrap = document.getElementById('midRankWrap');
+  const container = document.getElementById('midRank');
+  container.innerHTML = '';
+
+  let players;
+  if (mode !== 'solo' && Object.keys(onlinePlayers).length > 1) {
+    players = Object.values(onlinePlayers).map(p => ({
+      ...p,
+      delta: p.score - (prevScores[p.id] || 0)
+    }));
+    wrap.style.display = 'block';
+  } else if (mode === 'solo') {
+    // Show self only in solo
+    wrap.style.display = 'none'; return;
+  } else { wrap.style.display = 'none'; return; }
+
+  // Save scores
+  Object.values(onlinePlayers).forEach(p => prevScores[p.id] = p.score);
+
+  players.sort((a, b) => b.score - a.score);
+  players.slice(0, 4).forEach((p, i) => {
+    const row = document.createElement('div');
+    row.className = 'rank-row' + (p.id === myId ? ' you' : '');
+    row.style.padding = '7px 12px';
+    const medals = ['🥇','🥈','🥉'];
+    const deltaHtml = p.delta > 0 ? `<span class="rank-delta">+${p.delta}</span>` : '';
+    row.innerHTML = `
+      <div class="rank-num">${medals[i] || i+1}</div>
+      <div class="rank-av ${Game.avClass(p.name)}" style="width:28px;height:28px;font-size:.8rem">${p.name[0]}</div>
+      <div class="rank-name" style="font-size:.85rem">${p.name}</div>
+      ${deltaHtml}
+      <div class="rank-score" style="font-size:.85rem">${(p.score||0).toLocaleString('ar')}</div>
+    `;
+    container.appendChild(row);
+  });
+}
+
+function nextQ() {
+  curQ++;
+  if (curQ >= questions.length) showFinalLeaderboard();
+  else showQuestion();
+  Sound.click();
+}
+
+/* ════════════════════════════════════════
+   FINAL LEADERBOARD
+════════════════════════════════════════ */
+function showFinalLeaderboard() {
+  Game.show('sLb');
+  const acc = Math.round((correctCount / questions.length) * 100);
+  document.getElementById('lbSub').textContent = `${currentCat} • ${questions.length} سؤالاً`;
+
+  document.getElementById('statsRow').innerHTML = `
+    <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:13px 17px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:88px">
+      <div style="font-size:1.6rem;font-weight:900;color:var(--gold);font-family:'Space Grotesk',sans-serif">${score.toLocaleString('ar')}</div>
+      <div style="font-size:.7rem;color:var(--text2)">النقاط</div>
+    </div>
+    <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:13px 17px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:88px">
+      <div style="font-size:1.6rem;font-weight:900;color:var(--green);font-family:'Space Grotesk',sans-serif">${correctCount}/${questions.length}</div>
+      <div style="font-size:.7rem;color:var(--text2)">صحيحة</div>
+    </div>
+    <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:13px 17px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:88px">
+      <div style="font-size:1.6rem;font-weight:900;color:var(--blue);font-family:'Space Grotesk',sans-serif">${acc}%</div>
+      <div style="font-size:.7rem;color:var(--text2)">الدقة</div>
+    </div>
+  `;
+
+  let players;
+  if (mode !== 'solo' && Object.keys(onlinePlayers).length > 1) {
+    if (mode === 'host') {
+      onlinePlayers[myId].score = score;
+      Game.wsSend(roomCode, 'final', { players: onlinePlayers }, myId);
+    }
+    players = Object.values(onlinePlayers).map(p => ({ ...p, delta: 0 }));
+  } else {
+    const ai = Game.fakeAI(score);
+    players = [...ai, { id: myId, name: playerName, score, delta: 0 }];
+  }
+
+  players.sort((a, b) => b.score - a.score);
+  Game.renderPodium(players, 'podium');
+  Game.renderLeaderboard(players, myId, 'fullLb');
+  Sound.victory();
+  Game.confetti(80);
+}
+
+function restart() {
+  Game.wsClose(); onlinePlayers = {};
+  Sound.click(); Game.show('sHome');
+}
+
+/* ════════════════════════════════════════
+   HELPERS
+════════════════════════════════════════ */
+function showErr(id, msg) {
+  const el = document.getElementById(id);
+  el.innerHTML = msg ? `<div class="err">${msg}</div>` : '';
+  if (msg) setTimeout(() => el.innerHTML = '', 7000);
+}
+
+function setPill(id, type, msg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const map = { ok: 'pill-green', wait: 'pill-gold', err: 'pill-red' };
+  el.className = 'pill ' + (map[type] || 'pill-gold');
+  el.textContent = msg;
+}
+
+/* ════════════════════════════════════════
+   PWA
+════════════════════════════════════════ */
+let _pwaEvent = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); _pwaEvent = e;
+  if (!localStorage.getItem('rawaq_pwa_dismissed'))
+    setTimeout(() => document.getElementById('pwaBanner').classList.add('show'), 3000);
+});
+document.getElementById('pwaInstallBtn').onclick = () => {
+  if (_pwaEvent) {
+    _pwaEvent.prompt();
+    _pwaEvent.userChoice.then(() => {
+      document.getElementById('pwaBanner').classList.remove('show');
+      localStorage.setItem('rawaq_pwa_dismissed', '1');
+    });
+  }
+};
+document.querySelector('#pwaBanner .btn-ghost').addEventListener('click', () => {
+  localStorage.setItem('rawaq_pwa_dismissed', '1');
+});
+
+// Register SW
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+// Enter key shortcuts
+document.getElementById('soloName').addEventListener('keydown', e => { if (e.key === 'Enter') startSolo(); });
+document.getElementById('joinCode').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase(); });
+document.getElementById('joinCode').addEventListener('keydown', e => { if (e.key === 'Enter') joinRoom(); });
+</script>
+</body>
+</html>
